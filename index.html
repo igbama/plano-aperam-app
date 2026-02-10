@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-pt"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plano de Ação Estratégico - Aperam</title>
+    <!-- Fontes e Ícones Externos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&amp;family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        /* --- DESIGN SYSTEM APERAM --- */
+        :root {
+            --aperam-orange: #FF5F05;
+            --steel-dark: #334155;
+            --steel-light: #F8FAFC;
+            --border-color: #E2E8F0;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --danger: #EF4444;
+            --success: #10B981;
+            --gold: #F59E0B;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: #f0f2f5;
+            font-family: 'Lato', sans-serif;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        /* --- CONTAINER PRINCIPAL --- */
+        .canvas-container {
+            background: white;
+            width: 100%;
+            max-width: 1200px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+            border-top: 8px solid var(--aperam-orange);
+            position: relative;
+        }
+
+        /* --- CABEÇALHO --- */
+        .canvas-header {
+            background: var(--steel-light);
+            padding: 25px 35px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .title-group h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--steel-dark);
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+
+        .header-meta-row {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .meta-item {
+            font-size: 14px;
+            font-weight: 700;
+            display: flex;
+            gap: 6px;
+            align-items: baseline;
+        }
+
+        .meta-label { color: var(--text-muted); text-transform: uppercase; font-size: 12px; }
+        .meta-value { color: var(--text-main); }
+        .meta-orange { color: var(--aperam-orange); text-transform: uppercase; }
+
+        /* --- CONTROLOS --- */
+        .controls { display: flex; gap: 10px; }
+
+        .btn {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 18px;
+            font-weight: 700;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add { background: var(--aperam-orange); color: white; }
+        .btn-add:hover { background: #e65600; transform: translateY(-1px); }
+
+        .btn-share { background: var(--steel-dark); color: white; }
+        .btn-share:hover { background: #1e293b; }
+
+        .btn-export { background: #64748B; color: white; }
+        .btn-export:hover { background: #475569; }
+
+        .btn-reset { background: #e2e8f0; color: var(--steel-dark); }
+        .btn-reset:hover { background: #cbd5e1; }
+
+        /* --- TABELA --- */
+        .action-table { width: 100%; border-collapse: collapse; }
+
+        .action-table th {
+            text-align: left;
+            background: white;
+            padding: 18px 25px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid var(--border-color);
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .action-table th:hover { background: #f8fafc; }
+        .action-table th i { margin-left: 8px; font-size: 11px; color: #cbd5e1; }
+        .action-table th.active i { color: var(--aperam-orange); }
+
+        .action-table td {
+            padding: 18px 25px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        /* --- ELEMENTOS EDITÁVEIS --- */
+        .editable {
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background 0.2s, box-shadow 0.2s;
+            outline: none;
+            min-height: 24px;
+        }
+
+        .editable:focus {
+            background: #FFFCF0;
+            box-shadow: 0 0 0 2px #ffe5d0;
+        }
+
+        .action-name-cell {
+            font-weight: 700;
+            color: var(--text-main);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .action-name-cell i.icon-prefix {
+            color: var(--aperam-orange);
+            font-size: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .resp-badge {
+            background: #EDF2F7;
+            color: var(--steel-dark);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .date-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            color: var(--aperam-orange);
+            font-size: 13px;
+        }
+
+        .btn-delete {
+            color: #cbd5e1;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            transition: color 0.2s;
+        }
+
+        .btn-delete:hover { color: var(--danger); }
+
+        .row-hover:hover { background-color: #FFFBF9; }
+
+        /* --- FOOTER --- */
+        .footer-note {
+            padding: 15px 35px;
+            background: var(--steel-dark);
+            color: rgba(255,255,255,0.7);
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- TOAST NOTIFICATION --- */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--steel-dark);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            display: none;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 9999;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @media (max-width: 1024px) {
+            .canvas-container { border-radius: 0; }
+            .action-table th, .action-table td { padding: 12px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="canvas-container">
+        <!-- CABEÇALHO -->
+        <header class="canvas-header">
+            <div class="title-group">
+                <h1 class="editable" contenteditable="true" id="h-title" onblur="persistHeader()">PLANO DE AÇÃO ESTRATÉGICO</h1>
+                <div class="header-meta-row">
+                    <div class="meta-item">
+                        <span class="meta-label">Projeto:</span>
+                        <span class="meta-value editable" contenteditable="true" id="h-project" onblur="persistHeader()">Aderência App API (Aperam Portaria Inteligente)</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Meta:</span>
+                        <span class="meta-orange editable" contenteditable="true" id="h-meta" onblur="persistHeader()">ADERÊNCIA &gt; 90%</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="btn btn-reset" onclick="handleReset()" title="Restaurar dados padrão">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> Reset
+                </button>
+                <button class="btn btn-share" onclick="handleShare()" title="Gerar link de partilha">
+                    <i class="fa-solid fa-share-nodes"></i> Partilhar
+                </button>
+                <button class="btn btn-export" onclick="handleExport()" title="Exportar HTML atualizado para o disco">
+                    <i class="fa-solid fa-file-export"></i> Exportar
+                </button>
+                <button class="btn btn-add" onclick="handleAddRow()">
+                    <i class="fa-solid fa-plus"></i> Nova Ação
+                </button>
+            </div>
+        </header>
+
+        <!-- TABELA DE DADOS -->
+        <table class="action-table" id="mainTable">
+            <thead>
+                <tr>
+                    <th onclick="handleSort(0)" id="th-0">Ação <i class="fa-solid fa-sort"></i></th>
+                    <th onclick="handleSort(1)" id="th-1">Responsável <i class="fa-solid fa-sort"></i></th>
+                    <th onclick="handleSort(2)" id="th-2">Prazo <i class="fa-solid fa-sort"></i></th>
+                    <th onclick="handleSort(3)" id="th-3">Status <i class="fa-solid fa-sort"></i></th>
+                    <th onclick="handleSort(4)" id="th-4">Dt Atualz. <i class="fa-solid fa-sort"></i></th>
+                    <th style="width: 60px; cursor: default;"></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"><tr class="row-hover">
+                    <td>
+                        <div class="action-name-cell">
+                            <i class="fa-solid fa-comments icon-prefix"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(0, 'name', this.innerText)">Alinhamento com Transportadores</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="resp-badge editable" contenteditable="true" onblur="updateCell(0, 'resp', this.innerText)">Gui / Clayton / Igor</div>
+                    </td>
+                    <td>
+                        <div class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(0, 'date', this.innerText)">Semanal</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateCell(0, 'status', this.innerText)">Concluído</div>
+                    </td>
+                    <td>
+                        <div class="editable" style="font-size: 12px; color: var(--text-muted);" contenteditable="true" onblur="updateCell(0, 'updated', this.innerText)">10/02</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="handleRemoveRow(0)" title="Remover linha">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr><tr class="row-hover">
+                    <td>
+                        <div class="action-name-cell">
+                            <i class="fa-solid fa-tower-broadcast icon-prefix"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(1, 'name', this.innerText)">Auditoria Infraestrutura P8/P9</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="resp-badge editable" contenteditable="true" onblur="updateCell(1, 'resp', this.innerText)">Vitor / Gui / Clayton</div>
+                    </td>
+                    <td>
+                        <div class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(1, 'date', this.innerText)">20/02</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateCell(1, 'status', this.innerText)">Planejamento</div>
+                    </td>
+                    <td>
+                        <div class="editable" style="font-size: 12px; color: var(--text-muted);" contenteditable="true" onblur="updateCell(1, 'updated', this.innerText)">10/02</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="handleRemoveRow(1)" title="Remover linha">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr><tr class="row-hover">
+                    <td>
+                        <div class="action-name-cell">
+                            <i class="fa-solid fa-users-gear icon-prefix"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(2, 'name', this.innerText)">Reciclagem Operacional (Vigilância)</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="resp-badge editable" contenteditable="true" onblur="updateCell(2, 'resp', this.innerText)">Vitor / Luciano</div>
+                    </td>
+                    <td>
+                        <div class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(2, 'date', this.innerText)">28/02</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateCell(2, 'status', this.innerText)">Planejamento</div>
+                    </td>
+                    <td>
+                        <div class="editable" style="font-size: 12px; color: var(--text-muted);" contenteditable="true" onblur="updateCell(2, 'updated', this.innerText)">10/02</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="handleRemoveRow(2)" title="Remover linha">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr><tr class="row-hover">
+                    <td>
+                        <div class="action-name-cell">
+                            <i class="fa-solid fa-envelopes-bulk icon-prefix"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(3, 'name', this.innerText)">Kit de Comunicação Visual</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="resp-badge editable" contenteditable="true" onblur="updateCell(3, 'resp', this.innerText)">Gui / Clayton / Vitor</div>
+                    </td>
+                    <td>
+                        <div class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(3, 'date', this.innerText)">15/03</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateCell(3, 'status', this.innerText)">Planejamento</div>
+                    </td>
+                    <td>
+                        <div class="editable" style="font-size: 12px; color: var(--text-muted);" contenteditable="true" onblur="updateCell(3, 'updated', this.innerText)">10/02</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="handleRemoveRow(3)" title="Remover linha">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr><tr class="row-hover">
+                    <td>
+                        <div class="action-name-cell">
+                            <i class="fa-solid fa-chart-pie icon-prefix"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(4, 'name', this.innerText)">Publicação do Dashboard Oficial</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="resp-badge editable" contenteditable="true" onblur="updateCell(4, 'resp', this.innerText)">IPD Igor / TI</div>
+                    </td>
+                    <td>
+                        <div class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(4, 'date', this.innerText)">28/04</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateCell(4, 'status', this.innerText)">Desenvolvimento</div>
+                    </td>
+                    <td>
+                        <div class="editable" style="font-size: 12px; color: var(--text-muted);" contenteditable="true" onblur="updateCell(4, 'updated', this.innerText)">10/02</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="handleRemoveRow(4)" title="Remover linha">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr><tr class="row-hover">
+                    <td>
+                        <div class="action-name-cell">
+                            <i class="fa-solid fa-code-branch icon-prefix"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(5, 'name', this.innerText)">Entrega Fase 2 (MVP / iOS)</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="resp-badge editable" contenteditable="true" onblur="updateCell(5, 'resp', this.innerText)">IPD Igor / Bruno / Elaine</div>
+                    </td>
+                    <td>
+                        <div class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(5, 'date', this.innerText)">30/04</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateCell(5, 'status', this.innerText)">Desenvolvimento</div>
+                    </td>
+                    <td>
+                        <div class="editable" style="font-size: 12px; color: var(--text-muted);" contenteditable="true" onblur="updateCell(5, 'updated', this.innerText)">10/02</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="handleRemoveRow(5)" title="Remover linha">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr><tr class="row-hover">
+                    <td>
+                        <div class="action-name-cell">
+                            <i class="fa-solid fa-circle-plus icon-prefix"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(6, 'name', this.innerText)">Nova Ação estratégica</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="resp-badge editable" contenteditable="true" onblur="updateCell(6, 'resp', this.innerText)">Responsável</div>
+                    </td>
+                    <td>
+                        <div class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(6, 'date', this.innerText)">Prazo</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateCell(6, 'status', this.innerText)">Novo status</div>
+                    </td>
+                    <td>
+                        <div class="editable" style="font-size: 12px; color: var(--text-muted);" contenteditable="true" onblur="updateCell(6, 'updated', this.innerText)">10/02</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="handleRemoveRow(6)" title="Remover linha">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                </tr></tbody>
+        </table>
+
+        <!-- RODAPÉ -->
+        <footer class="footer-note">
+            <span>Aperam South America | CLI - Logística Integrada</span>
+            <span id="sync-stamp">Sincronizado em: 10/02/2026 14:15</span>
+        </footer>
+    </div>
+
+    <!-- NOTIFICAÇÃO -->
+    <div id="toast" style="display: none;"><i class="fa-solid fa-plus"></i> Nova linha adicionada!</div>
+
+    <script id="mainScript">
+        /* --- DADOS PADRÃO (SEED) --- */
+        /* NOTA: Ao exportar, estes valores são substituídos pelo estado atual */
+        const SEED_DATA = [
+          {
+                    "name": "Alinhamento com Transportadores",
+                    "resp": "Gui / Clayton / Igor",
+                    "date": "Semanal",
+                    "status": "Concluído",
+                    "updated": "10/02",
+                    "icon": "fa-comments"
+          },
+          {
+                    "name": "Auditoria Infraestrutura P8/P9",
+                    "resp": "Vitor / Gui / Clayton",
+                    "date": "20/02",
+                    "status": "Planejamento",
+                    "updated": "10/02",
+                    "icon": "fa-tower-broadcast"
+          },
+          {
+                    "name": "Reciclagem Operacional (Vigilância)",
+                    "resp": "Vitor / Luciano",
+                    "date": "28/02",
+                    "status": "Planejamento",
+                    "updated": "10/02",
+                    "icon": "fa-users-gear"
+          },
+          {
+                    "name": "Kit de Comunicação Visual",
+                    "resp": "Gui / Clayton / Vitor",
+                    "date": "15/03",
+                    "status": "Planejamento",
+                    "updated": "10/02",
+                    "icon": "fa-envelopes-bulk"
+          },
+          {
+                    "name": "Publicação do Dashboard Oficial",
+                    "resp": "IPD Igor / TI",
+                    "date": "28/04",
+                    "status": "Desenvolvimento",
+                    "updated": "10/02",
+                    "icon": "fa-chart-pie"
+          },
+          {
+                    "name": "Entrega Fase 2 (MVP / iOS)",
+                    "resp": "IPD Igor / Bruno / Elaine",
+                    "date": "30/04",
+                    "status": "Desenvolvimento",
+                    "updated": "10/02",
+                    "icon": "fa-code-branch"
+          },
+          {
+                    "name": "Nova Ação estratégica",
+                    "resp": "Responsável",
+                    "date": "Prazo",
+                    "status": "Novo status",
+                    "updated": "10/02",
+                    "icon": "fa-circle-plus"
+          }
+];
+
+        const SEED_HEADER = {
+        "title": "PLANO DE AÇÃO ESTRATÉGICO",
+        "project": "Aderência App API (Aperam Portaria Inteligente)",
+        "meta": "ADERÊNCIA > 90%"
+};
+
+        /* --- ESTADO GLOBAL --- */
+        let actions = [];
+        let headerData = {};
+        let currentSort = { col: null, dir: null }; // dir: 'desc' | 'asc' | null
+
+        /* --- INICIALIZAÇÃO --- */
+        window.onload = () => {
+            loadFromHash();
+            if (actions.length === 0) loadFromStorage();
+            renderAll();
+        };
+
+        /* --- LÓGICA DE PERSISTÊNCIA --- */
+        function loadFromStorage() {
+            const savedActions = localStorage.getItem('aperam_pa_data_v2');
+            const savedHeader = localStorage.getItem('aperam_pa_header');
+
+            actions = savedActions ? JSON.parse(savedActions) : [...SEED_DATA];
+            headerData = savedHeader ? JSON.parse(savedHeader) : {...SEED_HEADER};
+        }
+
+        function loadFromHash() {
+            const hash = window.location.hash.substring(1);
+            if (!hash) return;
+            try {
+                const decoded = JSON.parse(decodeURIComponent(escape(atob(hash))));
+                if (decoded.actions && decoded.header) {
+                    actions = decoded.actions;
+                    headerData = decoded.header;
+                    persistAll();
+                    showToast("<i class='fa-solid fa-cloud-arrow-down'></i> Dados importados com sucesso!");
+                    window.history.replaceState(null, null, window.location.pathname);
+                }
+            } catch (e) {
+                console.error("Erro na importação via Hash:", e);
+            }
+        }
+
+        function persistAll() {
+            localStorage.setItem('aperam_pa_data_v2', JSON.stringify(actions));
+            localStorage.setItem('aperam_pa_header', JSON.stringify(headerData));
+            updateSyncStamp();
+        }
+
+        function persistHeader() {
+            headerData = {
+                title: document.getElementById('h-title').innerText,
+                project: document.getElementById('h-project').innerText,
+                meta: document.getElementById('h-meta').innerText
+            };
+            persistAll();
+            showToast("<i class='fa-solid fa-check'></i> Cabeçalho guardado!");
+        }
+
+        /* --- RENDERIZAÇÃO --- */
+        function renderAll() {
+            document.getElementById('h-title').innerText = headerData.title;
+            document.getElementById('h-project').innerText = headerData.project;
+            document.getElementById('h-meta').innerText = headerData.meta;
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            actions.forEach((row, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'row-hover';
+                tr.innerHTML = `
+                    <td>
+                        <div class="action-name-cell">
+                            <i class="fa-solid ${row.icon || 'fa-circle-dot'} icon-prefix"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(${idx}, 'name', this.innerText)">${row.name}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="resp-badge editable" contenteditable="true" onblur="updateCell(${idx}, 'resp', this.innerText)">${row.resp}</div>
+                    </td>
+                    <td>
+                        <div class="date-badge">
+                            <i class="fa-regular fa-calendar"></i>
+                            <div class="editable" contenteditable="true" onblur="updateCell(${idx}, 'date', this.innerText)">${row.date}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="editable" contenteditable="true" onblur="updateCell(${idx}, 'status', this.innerText)">${row.status}</div>
+                    </td>
+                    <td>
+                        <div class="editable" style="font-size: 12px; color: var(--text-muted);" contenteditable="true" onblur="updateCell(${idx}, 'updated', this.innerText)">${row.updated}</div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn-delete" onclick="handleRemoveRow(${idx})" title="Remover linha">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            updateSyncStamp();
+        }
+
+        /* --- AÇÕES DE UTILIZADOR --- */
+        function updateCell(idx, key, val) {
+            if (actions[idx][key] !== val) {
+                actions[idx][key] = val;
+                persistAll();
+                showToast("<i class='fa-solid fa-floppy-disk'></i> Alteração guardada!");
+            }
+        }
+
+        function handleAddRow() {
+            const today = new Date();
+            const dateStr = String(today.getDate()).padStart(2, '0') + '/' + String(today.getMonth() + 1).padStart(2, '0');
+            
+            actions.push({
+                name: "Nova Ação estratégica",
+                resp: "Responsável",
+                date: "Prazo",
+                status: "Novo status",
+                updated: dateStr,
+                icon: "fa-circle-plus"
+            });
+            persistAll();
+            renderAll();
+            showToast("<i class='fa-solid fa-plus'></i> Nova linha adicionada!");
+        }
+
+        function handleRemoveRow(idx) {
+            if (confirm("Tens a certeza que desejas remover esta ação?")) {
+                actions.splice(idx, 1);
+                persistAll();
+                renderAll();
+                showToast("<i class='fa-solid fa-trash'></i> Linha removida.");
+            }
+        }
+
+        function handleReset() {
+            if (confirm("Esta ação irá restaurar os valores padrão e apagar todas as edições locais. Continuar?")) {
+                localStorage.removeItem('aperam_pa_data_v2');
+                localStorage.removeItem('aperam_pa_header');
+                loadFromStorage();
+                renderAll();
+                showToast("<i class='fa-solid fa-rotate-right'></i> Dados restaurados.");
+            }
+        }
+
+        function handleSort(colIdx) {
+            const keys = ['name', 'resp', 'date', 'status', 'updated'];
+            const key = keys[colIdx];
+
+            if (currentSort.col !== colIdx) {
+                currentSort.col = colIdx;
+                currentSort.dir = 'desc';
+            } else if (currentSort.dir === 'desc') {
+                currentSort.dir = 'asc';
+            } else {
+                currentSort.col = null;
+                currentSort.dir = null;
+                loadFromStorage();
+                renderAll();
+                updateSortIcons();
+                return;
+            }
+
+            actions.sort((a, b) => {
+                const valA = (a[key] || '').toLowerCase();
+                const valB = (b[key] || '').toLowerCase();
+                if (currentSort.dir === 'desc') return valA > valB ? -1 : 1;
+                return valA < valB ? -1 : 1;
+            });
+
+            renderAll();
+            updateSortIcons();
+        }
+
+        function updateSortIcons() {
+            for (let i = 0; i < 5; i++) {
+                const th = document.getElementById(`th-${i}`);
+                const icon = th.querySelector('i');
+                th.classList.remove('active');
+                icon.className = 'fa-solid fa-sort';
+
+                if (currentSort.col === i) {
+                    th.classList.add('active');
+                    icon.className = currentSort.dir === 'desc' ? 'fa-solid fa-sort-down' : 'fa-solid fa-sort-up';
+                }
+            }
+        }
+
+        /* --- EXPORTAÇÃO E PARTILHA --- */
+        function handleShare() {
+            const data = { actions, header: headerData };
+            const json = JSON.stringify(data);
+            const encoded = btoa(unescape(encodeURIComponent(json)));
+            const url = window.location.origin + window.location.pathname + '#' + encoded;
+
+            const dummy = document.createElement('input');
+            document.body.appendChild(dummy);
+            dummy.value = url;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+
+            showToast("<i class='fa-solid fa-link'></i> Link de partilha copiado!");
+        }
+
+        /**
+         * Gera um ficheiro HTML estático com os dados atuais injetados como SEED.
+         */
+        function handleExport() {
+            const currentTitle = headerData.project || "Plano_de_Acao";
+            const fileName = `${currentTitle.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.html`;
+            
+            // Obter o código fonte completo do documento
+            let source = document.documentElement.outerHTML;
+
+            // Criar as strings de substituição baseadas no estado atual
+            const newSeedData = `const SEED_DATA = ${JSON.stringify(actions, null, 12)};`;
+            const newSeedHeader = `const SEED_HEADER = ${JSON.stringify(headerData, null, 8)};`;
+
+            // Regex para encontrar os blocos de SEED originais
+            // Estes regex procuram as definições exatas de SEED_DATA e SEED_HEADER
+            source = source.replace(/const\s+SEED_DATA\s*=\s*\[[\s\S]*?\];/, newSeedData);
+            source = source.replace(/const\s+SEED_HEADER\s*=\s*\{[\s\S]*?\};/, newSeedHeader);
+
+            const blob = new Blob([`<!DOCTYPE html>\n${source}`], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 0);
+
+            showToast("<i class='fa-solid fa-download'></i> Ficheiro exportado com sucesso!");
+        }
+
+        /* --- UTILITÁRIOS --- */
+        function updateSyncStamp() {
+            const now = new Date();
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            const dateStr = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0') + '/' + now.getFullYear();
+            const stamp = document.getElementById('sync-stamp');
+            if (stamp) stamp.innerText = `Sincronizado em: ${dateStr} ${timeStr}`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerHTML = msg;
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2500);
+        }
+    </script>
+
+</body></html>
